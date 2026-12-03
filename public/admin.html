@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ptera Surf – tableau de bord Surfrider</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="adminhead"><div>
+  <h1>📊 Tableau de bord Surfrider</h1>
+  <a class="go" id="exportcsv" href="/api/export.csv" hidden>⬇ Export CSV complet</a>
+</div></header>
+<main class="dash">
+  <p class="card wide" id="adminhint" hidden>🔒 L'export et la gestion des comptes sont réservés à l'admin :
+    <a href="/">connecte-toi sur l'app</a> avec le compte admin.</p>
+  <section class="card wide" id="adminzone" hidden>
+    <h2>👥 Comptes</h2>
+    <p class="hint">Export des données d'un compte (droit d'accès) et suppression du compte avec toutes ses données (droit à l'effacement).</p>
+    <div id="users" class="scroll"></div>
+  </section>
+  <section class="card wide"><h2>🚨 Alertes en cours (48 h)</h2><div id="alerts" class="scroll"></div></section>
+  <section class="card wide"><h2>Par spot</h2><div id="spots" class="scroll"></div></section>
+  <section class="card wide"><h2>Par mois · surveillance toute l'année</h2><div id="months" class="scroll"></div></section>
+  <section class="card"><h2>Pollution signalée</h2><div id="pollution"></div></section>
+  <section class="card"><h2>Symptômes déclarés</h2><div id="health"></div></section>
+  <section class="card"><h2>Produits utilisés</h2><div id="products"></div></section>
+</main>
+<footer><a href="/">← Retour à l'app</a></footer>
+<script src="labels.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a3d62">
+  <title>Ptera Surf</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky">
+  <header class="top">
+    <div class="brand">Ptera<span>Surf</span></div>
+    <a class="pill" id="dash" href="admin.html" title="Tableau de bord Surfrider" hidden>📊</a>
+  </header>
+
+  <div class="spotline">
+    <button id="locate" class="pill" type="button" aria-label="Trouver le spot le plus proche">📍</button>
+    <select id="spot" aria-label="Spot"></select>
+  </div>
+  <div id="spotnew"></div>
+  <p id="verdict" class="verdict" aria-live="polite"></p>
+  <div id="conditions" class="conds"></div>
+  <div id="alert" class="alert" aria-live="polite"></div>
+
+  <div class="cta-wrap">
+    <button id="timer" class="cta" type="button"></button>
+  </div>
+  <div class="actions">
+    <button id="report" class="pill sos" type="button">🚨 Signaler une pollution</button>
+    <button id="past" class="link" type="button">J'ai oublié le chrono</button>
+  </div>
+
+  <svg class="waves" viewBox="0 0 2400 80" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 40 Q150 5 300 40 T600 40 T900 40 T1200 40 T1500 40 T1800 40 T2100 40 T2400 40 V80 H0Z"/>
+  </svg>
+  <svg class="waves slow" viewBox="0 0 2400 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 50 Q200 20 400 50 T800 50 T1200 50 T1600 50 T2000 50 T2400 50 V80 H0Z"/>
+  </svg>
+</div>
+
+<main>
+  <div id="followup"></div>
+
+  <section class="card">
+    <div class="carnet-head">
+      <h2>Mon carnet</h2>
+      <div id="account" class="who"></div>
+    </div>
+    <div id="totals" class="stats"></div>
+    <div id="badges" class="badges"></div>
+    <ul id="history" class="history"></ul>
+  </section>
+</main>
+<footer>Tes sessions aident <strong>Surfrider Foundation</strong> à exiger une surveillance des eaux toute l'année 🌍</footer>
+
+<dialog id="flow" aria-label="Fin de session">
+  <div class="flowtop">
+    <button class="icon" type="button" data-act="back" aria-label="Retour">‹</button>
+    <div class="bars"></div>
+    <button class="icon" type="button" data-act="close" aria-label="Fermer">✕</button>
+  </div>
+  <div id="stepwrap"></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="labels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

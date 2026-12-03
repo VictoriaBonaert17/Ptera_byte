@@ -1,0 +1,15 @@
+{
+  "name": "ptera-byte-surf",
+  "version": "1.0.0",
+  "description": "Nuit de l'Info - suivi des sessions de surf pour Surfrider",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mysql2": "^3.11.5"
+  }
+}

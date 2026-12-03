@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: surf
+      MARIADB_USER: surf
+      MARIADB_PASSWORD: surf
+      MARIADB_ROOT_PASSWORD: root
+      TZ: Europe/Paris # NOW() dans le même fuseau que les heures saisies (fenêtre des alertes)
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: surf
+      DB_PASSWORD: surf
+      DB_NAME: surf
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@admin.com}
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-Admin123*}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
