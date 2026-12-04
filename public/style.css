@@ -240,7 +240,7 @@ th { font-size: .8rem; text-transform: uppercase; color: var(--sea); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- Copilote Vigie (Info ou intox ?) ---------- */
+/* ---------- Info ou intox ? (Vigie) ---------- */
 .vigie h2 small { font-size: .8rem; font-weight: 700; color: var(--sea); }
 .vigie .hint { margin-top: .4rem; }
 .vigie label { display: block; font-weight: 800; margin-top: .6rem; }
@@ -272,3 +272,36 @@ th { font-size: .8rem; text-transform: uppercase; color: var(--sea); }
 .doc { max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; }
 .doc table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 .doc th, .doc td { border-top: 1px solid #eef3f5; padding: .45rem; text-align: left; vertical-align: top; }
+
+/* ---------- Copilote (bulle en bas à droite) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-bottom: 5.5rem; } /* le bouton flottant ne cache pas le pied de page */
+.bot-fab { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 20; min-height: 3.2rem; padding: .7rem 1.1rem;
+  border: 0; border-radius: 999px; background: var(--sun); color: var(--ink); font: inherit; font-weight: 900; box-shadow: 0 8px 24px rgba(6,38,61,.35); cursor: pointer; }
+.bot-fab[aria-expanded=true] { background: var(--ink); color: #fff; }
+.bot { position: fixed; right: 1rem; bottom: calc(5rem + env(safe-area-inset-bottom)); z-index: 20; width: min(370px, calc(100vw - 2rem));
+  max-height: min(72vh, 580px); display: flex; flex-direction: column; gap: .5rem; padding: 1rem; background: #fff; border-radius: var(--r);
+  box-shadow: 0 16px 44px rgba(6,38,61,.35); }
+.bot[hidden] { display: none; }
+.bot-head { display: flex; justify-content: space-between; align-items: center; }
+.bot-head h2 { margin: 0; font-size: 1.1rem; }
+.bot-head .icon { color: var(--ink); }
+.bot-log { flex: 1; min-height: 6rem; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
+.msg { margin: 0; padding: .6rem .8rem; border-radius: 16px; max-width: 88%; }
+.msg.ai { align-self: flex-start; background: var(--foam); border-bottom-left-radius: 4px; }
+.msg.me { align-self: flex-end; background: var(--sea); color: #fff; border-bottom-right-radius: 4px; }
+.msg small { display: block; margin-top: .35rem; font-size: .8rem; opacity: .8; }
+.bot-ex { display: flex; flex-wrap: wrap; gap: .3rem; }
+.bot-ex .chip { min-height: 2.4rem; padding: .3rem .7rem; font-size: .88rem; }
+.bot-form { display: flex; gap: .4rem; }
+.bot-form input { flex: 1; min-width: 0; padding: .7rem; border: 2px solid #cfe9f0; border-radius: 14px; font: inherit; }
+.bot-form .go { width: auto; margin: 0; padding: 0 1.1rem; }
+.bot .hint { margin: 0; font-size: .78rem; }
+.doc-part { margin: 2rem 0 1rem; }
+/* Inspecteur Bit (branche chatbot) : bulle à gauche de celle du copilote, fenêtre au même endroit */
+.fabs { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: .5rem; }
+.fabs .bot-fab { position: static; }
+.bit-fab { background: #1b1f2b; color: #ffc857; }
+.bit { width: min(480px, calc(100vw - 2rem)); height: min(75vh, 640px); max-height: none; }
+.bit iframe { flex: 1; width: 100%; border: 0; border-radius: 12px; }
+@media (max-width: 420px) { .bot-fab span { display: none; } } /* petits écrans : emoji seul */
