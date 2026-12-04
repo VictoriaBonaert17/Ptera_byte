@@ -231,7 +231,9 @@ $('#timer').addEventListener('click', () => {
   }
 });
 $('#past').addEventListener('click', () => startFlow({ past: true }));
-setInterval(renderTimer, 1000);
+// Ne redessine que si le chrono tourne et que l'onglet est visible (pas de DOM recréé pour rien)
+setInterval(() => localStorage.timerStart && !document.hidden && renderTimer(), 1000);
+document.addEventListener('visibilitychange', () => !document.hidden && renderTimer());
 
 /* ---------- La story de fin de session ---------- */
 const flow = $('#flow');
@@ -612,7 +614,7 @@ function renderFollowup(force) {
   navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state === 'granted' && locate(false)).catch(() => {});
   loadConditions();
   loadAlerts();
-  setInterval(loadAlerts, 5 * 60e3);
+  setInterval(() => !document.hidden && loadAlerts(), 5 * 60e3);
   await flushQueue();
   loadHistory();
 })();

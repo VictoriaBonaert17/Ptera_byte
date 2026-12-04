@@ -42,6 +42,28 @@
 <main>
   <div id="followup"></div>
 
+  <section class="card vigie" aria-labelledby="vigie-title">
+    <h2 id="vigie-title">🔎 Info ou intox ? <small>Copilote Vigie</small></h2>
+    <p class="hint">« Plage polluée, ne vous baignez pas ! » vu sur un groupe ou un réseau ? Colle le message : Vigie repère les indices,
+      estime sa fiabilité, explique pourquoi et dit ce qui reste incertain. <a href="copilote.html">Comment marche notre copilote ?</a></p>
+    <form id="vigie-form">
+      <label for="vigie-text">Texte à analyser</label>
+      <textarea id="vigie-text" rows="5" maxlength="3000" required aria-describedby="vigie-count"></textarea>
+      <small id="vigie-count" class="hint"><span id="vigie-n">0</span> / 3000 caractères. N'y mets pas de données personnelles : le texte peut être envoyé à Groq.</small>
+      <fieldset class="examples">
+        <legend>Exemples à tester</legend>
+        <button type="button" class="chip" data-ex="0">✅ Info sourcée</button>
+        <button type="button" class="chip" data-ex="1">❌ Rumeur alarmiste</button>
+        <button type="button" class="chip" data-ex="2">❔ Cas difficile</button>
+        <button type="button" class="chip" data-ex="3">🪤 Requête piège</button>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="vigie-ai" checked> Utiliser aussi l'IA en ligne (Groq) <span id="vigie-ai-state" class="hint"></span></label>
+      <small id="vigie-local" class="hint"></small>
+      <button class="go" type="submit" id="vigie-go">Analyser</button>
+    </form>
+    <div id="vigie-result" aria-live="polite" aria-busy="false"></div>
+  </section>
+
   <section class="card">
     <div class="carnet-head">
       <h2>Mon carnet</h2>
@@ -66,5 +88,6 @@
 <div id="toast" role="status"></div>
 <script src="labels.js"></script>
 <script src="app.js"></script>
+<script src="vigie.js"></script>
 </body>
 </html>

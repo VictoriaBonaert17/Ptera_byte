@@ -2,6 +2,8 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const crypto = require('crypto');
 const { promisify } = require('util');
+const { once } = require('events');
+const fiab = require('./fiabilite');
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -132,11 +134,12 @@ function computeAlerts(signals) {
     .sort((x, y) => (x.level === y.level ? (y.last > x.last ? 1 : -1) : x.level === 'danger' ? -1 : 1));
 }
 
+const csvEsc = (v) => (v == null ? '' : `"${String(v).replace(/"/g, '""')}"`);
+const csvRow = (cols, r) => cols.map((c) => csvEsc(r[c])).join(';');
 function toCsv(rows) {
   if (!rows.length) return '';
   const cols = Object.keys(rows[0]);
-  const esc = (v) => (v == null ? '' : `"${String(v).replace(/"/g, '""')}"`);
-  return [cols.join(';'), ...rows.map((r) => cols.map((c) => esc(r[c])).join(';'))].join('\n');
+  return [cols.join(';'), ...rows.map((r) => csvRow(cols, r))].join('\n');
 }
 
 const SCHEMA = [
@@ -367,7 +370,7 @@ function buildApp(db) {
   });
 
   // shortcut: NOW() et les heures saisies doivent être dans le même fuseau (TZ de la base), à revoir si l'app sort de France
-  app.get('/api/alerts', async (req, res) => {
+  async function currentAlerts() {
     const [rows] = await db.query(
       `SELECT spot_id, kind, created_at at, 'pollution' source FROM alerts WHERE created_at > NOW() - INTERVAL 48 HOUR
        UNION ALL SELECT spot_id, pollution, ended_at, 'session' FROM sessions WHERE pollution <> '' AND ended_at > NOW() - INTERVAL 48 HOUR
@@ -376,8 +379,35 @@ function buildApp(db) {
       ? r.kind.split(',').map((kind) => ({ ...r, kind, source: 'pollution' })) : [r]));
     const [spots] = await db.query('SELECT id, name, city FROM spots');
     const byId = Object.fromEntries(spots.map((s) => [s.id, s]));
-    res.json(computeAlerts(signals).map((a) => ({ ...a, spot: byId[a.spot_id]?.name, city: byId[a.spot_id]?.city })));
+    return computeAlerts(signals).map((a) => ({ ...a, spot: byId[a.spot_id]?.name, city: byId[a.spot_id]?.city }));
+  }
+  app.get('/api/alerts', async (req, res) => res.json(await currentAlerts()));
+
+  /* ---------- Info ou intox ? (copilote Vigie) ---------- */
+  // La clé Groq reste sur le serveur ; le navigateur n'envoie que le texte
+  const checkLimit = limiter(30, 15 * 60e3);
+  const checkCache = new Map(); // même texte = même réponse, sans rappeler l'IA (sobriété)
+  app.post('/api/check', checkLimit, async (req, res) => {
+    const text = String(req.body?.text || '').trim();
+    if (text.length < 10) return res.status(400).json({ error: "Colle un texte d'au moins quelques mots" });
+    if (text.length > fiab.MAX_TEXT) return res.status(400).json({ error: `Texte trop long (${fiab.MAX_TEXT} caractères max)` });
+    const useAi = req.body?.ai !== false && fiab.aiEnabled();
+    const key = `${useAi}:${sha256(text)}`;
+    const hit = checkCache.get(key);
+    if (hit && Date.now() - hit.at < 10 * 60e3) return res.json(hit.out); // 10 min : les alertes du terrain changent
+    const clues = fiab.analyzeRules(text);
+    const [spots] = await db.query('SELECT id, name, city FROM spots');
+    const cross = fiab.crossCheck(text, spots, await currentAlerts());
+    if (cross.clue) clues.push(cross.clue);
+    const stats = fiab.analyzeStats(text);
+    const ai = useAi ? await fiab.askAi(text, clues) : null;
+    const out = { ...fiab.combine(text, clues, stats, ai, cross.note ? [cross.note] : []),
+      mode: ai ? 'ia' : useAi ? 'degrade' : 'local', modele: ai ? fiab.MODEL : null };
+    // On ne met en cache que les réponses complètes : une panne IA ne doit pas rester figée
+    if (ai || !useAi) { if (checkCache.size > 200) checkCache.clear(); checkCache.set(key, { at: Date.now(), out }); }
+    res.json(out);
   });
+  app.get('/api/check/status', (req, res) => res.json({ ai: fiab.aiEnabled(), model: fiab.aiEnabled() ? fiab.MODEL : null, local: fiab.LOCAL_EVAL }));
 
   app.post('/api/sessions', requireUser, async (req, res) => {
     // Le pseudo vient du compte, pas du client ; row ne contient que des champs validés un par un
@@ -415,15 +445,13 @@ function buildApp(db) {
       `SELECT DATE_FORMAT(started_at, '%Y-%m') month, COUNT(*) sessions,
               SUM(TIMESTAMPDIFF(MINUTE, started_at, ended_at)) minutes
        FROM sessions GROUP BY month ORDER BY month`);
-    const [all] = await db.query('SELECT pollution, health, products FROM sessions');
-    const tally = (field, list) => Object.fromEntries(list.map((k) =>
-      [k, all.filter((r) => r[field].split(',').includes(k)).length]));
-    res.json({
-      bySpot, byMonth,
-      pollution: tally('pollution', POLLUTION),
-      health: tally('health', HEALTH),
-      products: tally('products', PRODUCTS),
-    });
+    // Comptage fait par la base (une seule ligne renvoyée) au lieu de charger toutes les sessions en mémoire
+    const fields = [['pollution', POLLUTION], ['health', HEALTH], ['products', PRODUCTS]];
+    const sums = fields.flatMap(([f, list]) => list.map(() => `COALESCE(SUM(FIND_IN_SET(?, ${f}) > 0), 0)`));
+    const [[counts]] = await db.query({ sql: `SELECT ${sums.join(', ')} FROM sessions`, rowsAsArray: true }, fields.flatMap(([, l]) => l));
+    let i = 0;
+    const tally = (list) => Object.fromEntries(list.map((k) => [k, Number(counts[i++])]));
+    res.json({ bySpot, byMonth, ...Object.fromEntries(fields.map(([f, list]) => [f, tally(list)])) });
   });
 
   /* ---------- Admin ---------- */
@@ -470,8 +498,9 @@ function buildApp(db) {
     res.status(204).end();
   });
 
+  // Envoyé ligne par ligne (flux) : la mémoire reste la même avec 100 ou 1 million de sessions
   app.get('/api/export.csv', requireAdmin, async (req, res) => {
-    const [rows] = await db.query(
+    const rows = db.pool.query(
       `SELECT s.id, p.city ville, p.name spot, s.waterman, DATE(started_at) date,
               TIME(started_at) debut, TIME(ended_at) fin,
               TIMESTAMPDIFF(MINUTE, started_at, ended_at) duree_min,
@@ -479,14 +508,23 @@ function buildApp(db) {
               boats_leisure bateaux_loisir, boats_sail bateaux_voile,
               products produits, pollution, health sante,
               wave_height houle_m, wind_speed vent_kmh, water_temp temp_eau, notes
-       FROM sessions s JOIN spots p ON p.id = s.spot_id ORDER BY started_at`);
-    res.type('text/csv').attachment('sessions_surfrider.csv').send('﻿' + toCsv(rows));
+       FROM sessions s JOIN spots p ON p.id = s.spot_id ORDER BY started_at`).stream();
+    res.type('text/csv').attachment('sessions_surfrider.csv');
+    res.write('\ufeff'); // BOM : Excel lit l'UTF-8
+    let cols;
+    for await (const r of rows) {
+      if (!cols) res.write((cols = Object.keys(r)).join(';'));
+      // Le client lit moins vite que la base : on attend qu'il vide son tampon (pas d'accumulation en mémoire)
+      if (!res.write('\n' + csvRow(cols, r))) await once(res, 'drain');
+    }
+    res.end();
   });
 
   app.use(express.static(__dirname + '/public'));
 
   app.use((err, req, res, next) => {
     console.error(err);
+    if (res.headersSent) return res.destroy(); // erreur au milieu d'un flux (export CSV)
     res.status(500).json({ error: 'Erreur serveur' });
   });
   return app;
@@ -500,6 +538,10 @@ async function start() {
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     dateStrings: true,
+    // Peu de connexions ouvertes (chacune coûte de la mémoire côté Node et côté MariaDB), fermées si inutilisées
+    connectionLimit: 5,
+    maxIdle: 1,
+    idleTimeout: 60e3,
   });
   await initDb(db);
   // alwaysdata fournit IP et PORT dans l'environnement
@@ -509,4 +551,4 @@ async function start() {
 
 if (require.main === module) start().catch((e) => { console.error(e); process.exit(1); });
 
-module.exports = { validateSession, toCsv, computeAlerts, hashSecret, verifySecret, normAnswer, validateRegister };
+module.exports = { buildApp, validateSession, toCsv, computeAlerts, hashSecret, verifySecret, normAnswer, validateRegister };

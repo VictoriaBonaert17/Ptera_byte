@@ -239,3 +239,36 @@ th { font-size: .8rem; text-transform: uppercase; color: var(--sea); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Copilote Vigie (Info ou intox ?) ---------- */
+.vigie h2 small { font-size: .8rem; font-weight: 700; color: var(--sea); }
+.vigie .hint { margin-top: .4rem; }
+.vigie label { display: block; font-weight: 800; margin-top: .6rem; }
+.vigie textarea { width: 100%; margin-top: .3rem; padding: .7rem; border: 2px solid #cfe9f0; border-radius: 14px; font: inherit; resize: vertical; }
+.examples { border: 0; padding: 0; margin: .6rem 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.examples legend { font-weight: 800; margin-bottom: .3rem; }
+.chip { border: 2px solid #cfe9f0; background: var(--foam); color: var(--ink); border-radius: 999px; padding: .45rem .8rem; min-height: 2.6rem; }
+.vigie .check { font-weight: 600; display: flex; align-items: center; gap: .4rem; }
+.vigie .check input { width: 1.2rem; height: 1.2rem; }
+.vigie h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.vigie ul { padding-left: 1.2rem; margin: 0; }
+.mode { background: var(--foam); border-radius: 12px; padding: .6rem .8rem; font-size: .9rem; }
+.verdict-box { display: grid; grid-template-columns: 1fr auto; gap: .4rem; align-items: center; padding: 1rem; border-radius: 16px; margin-top: .8rem; }
+.verdict-box .big { font-size: 1.3rem; font-weight: 900; }
+.verdict-box .score { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.verdict-box .gauge, .verdict-box small { grid-column: 1 / -1; }
+.gauge { height: 10px; border-radius: 5px; background: rgba(6,38,61,.12); overflow: hidden; }
+.gauge i { display: block; height: 100%; background: currentColor; }
+.verdict-box.ok { background: #dff6e8; color: #145a32; }
+.verdict-box.mid { background: #fff1d6; color: #7a4a00; }
+.verdict-box.bad { background: #ffe2df; color: #8e2a20; }
+.clues { list-style: none; padding: 0 !important; }
+.clues li { display: grid; grid-template-columns: 2.6rem 1fr; gap: .5rem; padding: .45rem 0; border-top: 1px solid #eef3f5; }
+.clues b { text-align: center; border-radius: 8px; padding: .1rem 0; align-self: start; }
+.clues .pos b { background: #dff6e8; color: #145a32; }
+.clues .neg b { background: #ffe2df; color: #8e2a20; }
+.clues q { font-style: italic; opacity: .8; }
+.unsure li { color: #7a4a00; }
+.doc { max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; }
+.doc table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.doc th, .doc td { border-top: 1px solid #eef3f5; padding: .45rem; text-align: left; vertical-align: top; }

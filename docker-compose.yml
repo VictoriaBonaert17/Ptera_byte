@@ -1,6 +1,13 @@
 services:
   db:
     image: mariadb:11
+    # Réglée pour une petite app : par défaut MariaDB réserve 128 Mo de cache et active ses statistiques internes
+    command: >-
+      --innodb-buffer-pool-size=16M --innodb-log-buffer-size=2M --performance-schema=OFF
+      --max-connections=20 --key-buffer-size=1M --tmp-table-size=4M --max-heap-table-size=4M
+      --thread-cache-size=2 --table-open-cache=64 --table-definition-cache=128
+    # Défi Red Bull : plafond dur, app + base ≤ 300 Mo (le conteneur est arrêté s'il dépasse au lieu de déborder)
+    mem_limit: 160m
     environment:
       MARIADB_DATABASE: surf
       MARIADB_USER: surf
@@ -16,6 +23,7 @@ services:
 
   app:
     build: .
+    mem_limit: 128m
     ports:
       - "3000:3000"
     environment:
@@ -25,6 +33,9 @@ services:
       DB_NAME: surf
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@admin.com}
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:-Admin123*}"
+      # Facultatif : sans clé, Vigie utilise les règles + l'IA locale (classifieur)
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-openai/gpt-oss-120b}
     depends_on:
       db:
         condition: service_healthy
