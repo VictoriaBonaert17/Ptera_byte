@@ -2,14 +2,16 @@
 
 **Nuit de l'Info 2026 · Sujet Surfrider Foundation : « Suivre l'activité des surfeurs et l'exposition à leur milieu »** (voir `sujet_principale.pdf`).
 
+**🌐 Site en ligne : https://pterabyte.alwaysdata.net** · Info ou intox ? : https://pterabyte.alwaysdata.net/intox.html
+
 Ptera Surf est une web-app mobile qui **accompagne le surfeur avant, pendant et après sa session**, et qui **remonte à Surfrider les données** qu'elle collectait jusqu'ici sur fiche papier : durée d'exposition, pollution observée, fréquentation, produits utilisés, symptômes.
 
 - **Avant :** conditions du spot (houle, vent, eau, marée) et alertes pollution.
 - **Pendant :** un gros bouton chrono, « À l'eau ! ».
 - **Après :** une *story* plein écran de ~15 secondes avec des tuiles emoji, au lieu d'un formulaire.
 - **Pour Surfrider :** un tableau de bord, des alertes, l'export CSV et la gestion RGPD des comptes.
-- **🔎 Info ou intox ? (Vigie, IA locale + Groq) :** on colle un message vu sur un réseau (« plage polluée, partagez ! »), Vigie estime sa fiabilité, explique pourquoi et montre ce qui reste incertain. Voir [§13](#13-info-ou-intox--vigie-défi-deliwrapp--co).
-- **💬 Copilote (bulle en bas à droite, Groq) :** un assistant ciblé « j'y vais ou pas ? » qui répond à partir des signalements du spot affiché, aide face à un symptôme et explique l'app. Voir [§14](#14-copilote-ia--bulle-de-discussion-défi-deliwrapp--co).
+- **🔎 Info ou intox ? (Vigie, IA locale + Groq) :** on colle un message vu sur un réseau (« plage polluée, partagez ! »), Vigie estime sa fiabilité, explique pourquoi et montre ce qui reste incertain. Voir [§13](#13-info-ou-intox--défi-a2ts).
+- **💬 Copilote (bulle en bas à droite, Groq) :** un assistant ciblé « j'y vais ou pas ? » qui répond à partir des signalements du spot affiché, aide face à un symptôme et explique l'app. Voir [§14](#14-copilote-responsable--défi-école-polytechnique-de-sousse).
 
 ---
 
@@ -26,8 +28,8 @@ Ptera Surf est une web-app mobile qui **accompagne le surfeur avant, pendant et 
 10. [Déploiement sur alwaysdata](#10-déploiement-sur-alwaysdata)
 11. [Tests](#11-tests)
 12. [Limites connues](#12-limites-connues)
-13. [Info ou intox ? · Vigie (défi Deliwrapp & Co)](#13-info-ou-intox--vigie-défi-deliwrapp--co)
-14. [Copilote IA · bulle de discussion (défi Deliwrapp & Co)](#14-copilote-ia--bulle-de-discussion-défi-deliwrapp--co)
+13. [Info ou intox ? · défi A2TS](#13-info-ou-intox--défi-a2ts)
+14. [Copilote responsable · défi École polytechnique de Sousse](#14-copilote-responsable--défi-école-polytechnique-de-sousse)
 
 ---
 
@@ -325,14 +327,22 @@ Ils couvrent le score « Info ou intox » (exemples de démo, requête piège, c
 
 ---
 
-## 13. Info ou intox ? · Vigie (défi Deliwrapp & Co)
+## 13. Info ou intox ? · défi A2TS
 
-**Contexte.** Deux défis proposés par **Deliwrapp & Co (D&C)**, incubateur technologique, bureau d'études et société mère spécialisée dans l'ingénierie numérique et technique durable (siège dans un ancien monastère carmélite à Barjols). D&C accompagne les projets numériques de l'idée à la mise en production (stratégie, design, développement, IA, cybersécurité, cloud) via ses entités : Bureau d'étude, Production Digital, Service Cloud et Infra, Formation, R&D.
+**Défi « Info ou intox ? Les maths et l'IA à l'épreuve »**, proposé par l'**Association Tunisienne des Sciences et Technologie de Sousse (A2TS)** : un module qui aide à estimer la fiabilité d'une information collée par l'utilisateur, avec une méthode explicable, les indices trouvés et ce qui reste incertain.
 
-1. **« Info ou intox ? »** : un module qui aide à estimer la fiabilité d'une information collée par l'utilisateur, avec une méthode explicable, les indices trouvés et ce qui reste incertain.
-2. **Copilote IA** : un assistant ciblé (pas un chatbot généraliste), présenté sur l'accueil, honnête sur ses limites, clé API jamais côté navigateur, mode dégradé sans IA, accessible clavier / lecteur d'écran, page « Comment marche notre copilote ? », trois requêtes de test dont une piège.
+Notre réponse s'appelle **Vigie**. Le copilote en bulle répond à un autre défi (§14) : les deux outils sont séparés et partagent seulement la fonction d'appel Groq (`groq()` dans `fiabilite.js`).
 
-**Notre réponse : deux outils séparés**, chacun avec une seule mission. Le défi 1 est **Vigie** (ci-dessous), le défi 2 est le **copilote en bulle** ([§14](#14-copilote-ia--bulle-de-discussion-défi-deliwrapp--co)). Ils partagent seulement la fonction d'appel Groq (`groq()` dans `fiabilite.js`).
+### 🌐 Tester en ligne (jury)
+| Quoi | Lien |
+|---|---|
+| **Site déployé** | **https://pterabyte.alwaysdata.net** |
+| **Prototype Info ou intox ?** | **https://pterabyte.alwaysdata.net/intox.html** (ou bouton « 🔎 Info ou intox ? » en haut de l'accueil) |
+| **Présentation** (méthode, modèles, données envoyées, limites) | https://pterabyte.alwaysdata.net/copilote.html#intox |
+| **Démonstration** | Pas à pas ci-dessous ([Démo jury](#démo-jury-boutons--exemples-à-tester-)) · vidéo : _lien à compléter_ |
+| **Diaporama** | _lien à compléter_ |
+
+Aucun compte n'est nécessaire pour tester Info ou intox ?.
 
 Vigie répond au besoin concret d'un surfeur : *« Je vois passer "plage polluée, ne vous baignez pas" sur un groupe : est-ce que j'y crois ? »* Vigie a sa propre page, `/intox.html`, ouverte par le bouton **🔎 Info ou intox ?** en haut de l'accueil.
 
@@ -378,7 +388,11 @@ Vigie répond au besoin concret d'un surfeur : *« Je vois passer "plage pollué
 
 ---
 
-## 14. Copilote IA · bulle de discussion (défi Deliwrapp & Co)
+## 14. Copilote responsable · défi École polytechnique de Sousse
+
+**Défi « Copilote responsable »**, proposé par l'**École polytechnique de Sousse** : un assistant ciblé (pas un chatbot généraliste), présenté sur l'accueil, honnête sur ses limites, clé API jamais côté navigateur, mode dégradé sans IA, accessible clavier / lecteur d'écran, page « Comment marche notre copilote ? », trois requêtes de test dont une piège.
+
+**À tester sur https://pterabyte.alwaysdata.net** : bulle **💬 Copilote** en bas à droite · page explicative https://pterabyte.alwaysdata.net/copilote.html
 
 **Séparé de Vigie** : Vigie juge un texte collé ; le copilote répond à une question. Code : `chatbot.js` (serveur), `public/bulle.js` (navigateur), route `/api/copilot`.
 
