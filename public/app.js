@@ -1,19 +1,10 @@
-const $ = (s, r = document) => r.querySelector(s);
 const getJSON = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d; } catch { return d; } };
 const setJSON = (k, v) => { localStorage[k] = JSON.stringify(v); };
 const localIso = (d) => new Date(d - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
 const toDate = (s) => new Date(String(s).replace(' ', 'T'));
 const fmtDur = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 const fmtDate = (s) => toDate(s).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-const send = (method, url, body) => fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 const post = (body) => send('POST', '/api/sessions', body);
-// Appel qui lève l'erreur du serveur en message lisible
-async function api(url, body) {
-  const r = await send('POST', url, body);
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || 'Erreur, réessaie');
-  return data;
-}
 
 // shortcut: tranches converties en valeur représentative, à remplacer par un compteur si Surfrider veut du chiffre exact
 const BUCKETS = [[0, 'Personne'], [3, '1–5'], [12, '6–20'], [30, '20+']];

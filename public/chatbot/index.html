@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inspecteur Bit – To IA or not to BE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>🕵️ Inspecteur Bit</h1>
+
+    <section id="intro">
+      <p>Une IA se cacherait parmi les visiteurs. Réponds toi-même, ou fais répondre ton IA préférée pour tenter de me tromper.</p>
+      <p class="caveat">Pendant la partie, la durée de réponse, les collages et les corrections sont observés. Tout reste dans ton navigateur.</p>
+      <button id="start">Entrer en salle d'interrogatoire</button>
+    </section>
+
+    <section id="game" hidden>
+      <header>
+        <span id="progress"></span>
+        <label>Soupçon <meter id="gauge" min="0" max="100" low="35" high="65" optimum="0"></meter></label>
+        <button id="quit" type="button" class="secondary">Quitter</button>
+      </header>
+      <div id="log" aria-live="polite"></div>
+      <form id="form">
+        <textarea id="input" rows="2" maxlength="1500" placeholder="Ta déposition… (Entrée pour envoyer)" aria-label="Ta réponse"></textarea>
+        <button id="send">Envoyer</button>
+      </form>
+      <div id="after" hidden>
+        <button id="replay" type="button">Rejouer</button>
+        <button id="copy" type="button" class="secondary">Copier la conversation</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ordre important : modèles, templates, vue, contrôleurs, app -->
+  <script src="js/models/QuestionBank.js"></script>
+  <script src="js/models/AnalyzerModel.js"></script>
+  <script src="js/models/GameModel.js"></script>
+  <script src="js/templates/templates.js"></script>
+  <script src="js/views/ChatView.js"></script>
+  <script src="js/controllers/TypingController.js"></script>
+  <script src="js/controllers/GameController.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

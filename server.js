@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { promisify } = require('util');
 const { once } = require('events');
 const fiab = require('./fiabilite');
+const chat = require('./chatbot');
 
 const scrypt = promisify(crypto.scrypt);
 
@@ -224,9 +225,9 @@ function buildApp(db) {
     res.set({
       // Seuls nos scripts s'exécutent : une injection HTML ne peut pas lancer de JS
       'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-        "connect-src 'self' https://marine-api.open-meteo.com https://api.open-meteo.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        "connect-src 'self' https://marine-api.open-meteo.com https://api.open-meteo.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'",
       'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
+      'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'same-origin',
       'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
     });
@@ -383,7 +384,7 @@ function buildApp(db) {
   }
   app.get('/api/alerts', async (req, res) => res.json(await currentAlerts()));
 
-  /* ---------- Info ou intox ? (copilote Vigie) ---------- */
+  /* ---------- Info ou intox ? (Vigie, séparé du copilote) ---------- */
   // La clé Groq reste sur le serveur ; le navigateur n'envoie que le texte
   const checkLimit = limiter(30, 15 * 60e3);
   const checkCache = new Map(); // même texte = même réponse, sans rappeler l'IA (sobriété)
@@ -407,6 +408,19 @@ function buildApp(db) {
     if (ai || !useAi) { if (checkCache.size > 200) checkCache.clear(); checkCache.set(key, { at: Date.now(), out }); }
     res.json(out);
   });
+  /* ---------- Copilote (bulle de discussion) ---------- */
+  // Le navigateur n'envoie que la question et l'id du spot affiché ; la clé Groq reste ici
+  const copilotLimit = limiter(30, 15 * 60e3);
+  app.post('/api/copilot', copilotLimit, async (req, res) => {
+    const q = String(req.body?.question || '').trim();
+    if (q.length < 2) return res.status(400).json({ error: 'Pose ta question' });
+    if (q.length > chat.MAX_Q) return res.status(400).json({ error: `Question trop longue (${chat.MAX_Q} caractères max)` });
+    const id = toId(req.body?.spot_id);
+    const [[spot]] = await db.query('SELECT name, city FROM spots WHERE id = ?', [id]);
+    const alert = spot ? (await currentAlerts()).find((a) => a.spot_id === id) : null;
+    res.json(await chat.answer(q, spot, alert));
+  });
+
   app.get('/api/check/status', (req, res) => res.json({ ai: fiab.aiEnabled(), model: fiab.aiEnabled() ? fiab.MODEL : null, local: fiab.LOCAL_EVAL }));
 
   app.post('/api/sessions', requireUser, async (req, res) => {

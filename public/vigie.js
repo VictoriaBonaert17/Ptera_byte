@@ -1,4 +1,4 @@
-// Copilote Vigie : « Info ou intox ? ». L'analyse se fait côté serveur (la clé IA n'est jamais dans le navigateur).
+// Vigie : « Info ou intox ? » (séparé du copilote en bulle, bulle.js). L'analyse se fait côté serveur (la clé IA n'est jamais dans le navigateur).
 const EXAMPLES = [
   "Selon un communiqué de la mairie de Biarritz publié le 3 décembre, la baignade est interdite à la Grande Plage par précaution : les analyses de l'ARS montrent 1200 UFC/100 ml d'E. coli après les orages. Nouveaux résultats attendus jeudi. https://baignades.sante.gouv.fr",
   "URGENT !!! Partagez avant que ce soit supprimé ! Mon cousin qui bosse à la station dit que TOUTE la côte est empoisonnée, les médias ne disent rien, c'est un SCANDALE. Ne mettez JAMAIS les pieds dans l'eau !!!",

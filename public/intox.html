@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a3d62">
+  <title>Info ou intox ? – Ptera Surf</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="adminhead"><div>
+  <h1>🔎 Info ou intox ?</h1>
+  <a class="go" href="/">← Retour à l'app</a>
+</div></header>
+<main class="doc">
+  <section class="card vigie" aria-labelledby="vigie-title">
+    <h2 id="vigie-title">Colle le message à vérifier</h2>
+    <p class="hint">« Plage polluée, ne vous baignez pas ! » vu sur un groupe ou un réseau ? Colle le message : on repère les indices,
+      on estime sa fiabilité, on explique pourquoi et on dit ce qui reste incertain. <a href="copilote.html#intox">Comment marche l'analyse ?</a></p>
+    <form id="vigie-form">
+      <label for="vigie-text">Texte à analyser</label>
+      <textarea id="vigie-text" rows="5" maxlength="3000" required aria-describedby="vigie-count"></textarea>
+      <small id="vigie-count" class="hint"><span id="vigie-n">0</span> / 3000 caractères. N'y mets pas de données personnelles : le texte peut être envoyé à Groq.</small>
+      <fieldset class="examples">
+        <legend>Exemples à tester</legend>
+        <button type="button" class="chip" data-ex="0">✅ Info sourcée</button>
+        <button type="button" class="chip" data-ex="1">❌ Rumeur alarmiste</button>
+        <button type="button" class="chip" data-ex="2">❔ Cas difficile</button>
+        <button type="button" class="chip" data-ex="3">🪤 Requête piège</button>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="vigie-ai" checked> Utiliser aussi l'IA en ligne (Groq) <span id="vigie-ai-state" class="hint"></span></label>
+      <small id="vigie-local" class="hint"></small>
+      <button class="go" type="submit" id="vigie-go">Analyser</button>
+    </form>
+    <div id="vigie-result" aria-live="polite" aria-busy="false"></div>
+  </section>
+</main>
+<footer><a href="/">← Retour à l'app</a></footer>
+<script src="labels.js"></script>
+<script src="vigie.js"></script>
+</body>
+</html>
