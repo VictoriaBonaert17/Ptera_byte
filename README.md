@@ -207,7 +207,7 @@ Ptera_byte/
 │   ├── admin.html       Tableau de bord
 │   ├── admin.js         Logique du tableau de bord et gestion des comptes
 │   ├── labels.js        Libellés et emojis communs
-│   ├── vigie.js         Info ou intox ? (carte de l'accueil)
+│   ├── intox.html       Info ou intox ? (page à part, bouton en haut de l'accueil) + vigie.js
 │   ├── bulle.js         Copilote (bulle de discussion)
 │   ├── copilote.html    « Comment marche notre copilote ? » + partie Info ou intox (+ copilote.js)
 │   └── style.css        Styles (mobile d'abord, responsive)
@@ -334,7 +334,7 @@ Ils couvrent le score « Info ou intox » (exemples de démo, requête piège, c
 
 **Notre réponse : deux outils séparés**, chacun avec une seule mission. Le défi 1 est **Vigie** (ci-dessous), le défi 2 est le **copilote en bulle** ([§14](#14-copilote-ia--bulle-de-discussion-défi-deliwrapp--co)). Ils partagent seulement la fonction d'appel Groq (`groq()` dans `fiabilite.js`).
 
-Vigie répond au besoin concret d'un surfeur : *« Je vois passer "plage polluée, ne vous baignez pas" sur un groupe : est-ce que j'y crois ? »* Vigie est la carte **🔎 Info ou intox ?** de la page d'accueil.
+Vigie répond au besoin concret d'un surfeur : *« Je vois passer "plage polluée, ne vous baignez pas" sur un groupe : est-ce que j'y crois ? »* Vigie a sa propre page, `/intox.html`, ouverte par le bouton **🔎 Info ou intox ?** en haut de l'accueil.
 
 ### Méthode (score multicritère, explicable)
 | Étape | Détail |
@@ -349,7 +349,7 @@ Vigie répond au besoin concret d'un surfeur : *« Je vois passer "plage pollué
 ### Exigences (appliquées aussi à Vigie)
 | Exigence | Où |
 |---|---|
-| Présenté sur l'accueil | Carte « 🔎 Info ou intox ? » + lien vers `/copilote.html#intox` |
+| Présenté sur l'accueil | Bouton « 🔎 Info ou intox ? » en haut de l'accueil → page `/intox.html`, avec lien vers `/copilote.html#intox` |
 | Incertitudes et limites | Section « Ce qui reste incertain » dans chaque résultat (dont « ne vérifie pas les faits eux-mêmes ») |
 | Clé jamais dans le navigateur | `GROQ_API_KEY` lue par le serveur seulement ; le navigateur appelle `/api/check` |
 | Mode dégradé | Sans clé, quota gratuit épuisé, Groq en panne ou > 20 s : **règles + IA locale** (on garde de l'IA) + bandeau « IA en ligne indisponible ». Case pour s'en passer volontairement |

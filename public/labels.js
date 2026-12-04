@@ -16,3 +16,14 @@ const EMOJI = {
 const label = (k) => LABELS[k] || k;
 const emoji = (k) => EMOJI[k] || '•';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// Outils communs à toutes les pages
+const $ = (s, r = document) => r.querySelector(s);
+const send = (method, url, body) => fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+// Appel qui lève l'erreur du serveur en message lisible
+async function api(url, body) {
+  const r = await send('POST', url, body);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Erreur, réessaie');
+  return data;
+}

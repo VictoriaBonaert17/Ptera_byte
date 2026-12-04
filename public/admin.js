@@ -24,7 +24,6 @@ fetch('/api/stats').then((r) => r.json()).then((s) => {
 });
 
 /* ---------- Zone admin (le serveur vérifie le rôle à chaque appel : masquer ne sert qu'à l'affichage) ---------- */
-const $ = (s) => document.querySelector(s);
 async function loadUsers() {
   const r = await fetch('/api/admin/users');
   if (!r.ok) return ($('#users').textContent = 'Accès refusé');
